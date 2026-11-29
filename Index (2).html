@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pizza Crew Workflow</title>
+<style>
+:root{--bg:#ffffff;--card:#ffffff;--ink:#111111;--mut:#5c5c5c;--line:#f1d9bf;--acc:#F58220;--st:#fff1e1;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d0d0d;--card:#1a1a1a;--ink:#ffffff;--mut:#bdbdbd;--line:#333;--acc:#ff8a1f;--st:#2b2118}}
+:root[data-theme="dark"]{--bg:#0d0d0d;--card:#1a1a1a;--ink:#ffffff;--mut:#bdbdbd;--line:#333;--acc:#ff8a1f;--st:#2b2118}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;padding:18px 14px 30px}
+.wrap{max-width:820px;margin:0 auto}
+h1{background:#111;color:#F58220;font-size:22px;margin:0 0 8px;padding:12px 16px;border-radius:12px;border-bottom:4px solid #F58220}.sub{color:var(--mut);font-size:14px;margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+.scene{border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.scene svg{width:100%;height:auto;display:block}
+.cap{margin-top:14px;display:flex;gap:12px;align-items:flex-start}
+.num{background:var(--acc);color:#111;border-radius:50%;width:40px;height:40px;flex:none;display:grid;place-items:center;font-weight:700;font-size:18px}
+.cap h2{margin:0 0 3px;font-size:20px}.cap p{margin:0;color:var(--mut);font-size:15px;line-height:1.45}
+.tag{display:inline-block;font-size:12px;background:var(--st);border-radius:99px;padding:3px 10px;margin-top:8px}
+.bar{height:6px;background:var(--st);border-radius:9px;margin-top:14px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .5s}
+.ctl{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center}
+button,select{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 14px;cursor:pointer}
+button.p{background:var(--acc);border-color:var(--acc);color:#111;font-weight:700}
+.vo-badge{margin-left:auto;font-size:12px;padding:5px 10px;border-radius:999px;background:var(--st);color:var(--ink);border:1px solid var(--line)}
+ol{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}
+li{font-size:13px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;cursor:pointer;color:var(--mut)}
+li.on{border-color:var(--acc);color:var(--ink);font-weight:600}
+.chef .arm{transform-origin:0 0}
+.tm{margin:8px 0 0;font-size:14px;color:var(--mut)}.tm b{color:var(--ink)}
+@keyframes sw{0%,100%{transform:rotate(-30deg)}50%{transform:rotate(30deg)}}
+@keyframes pump{0%,100%{transform:rotate(-70deg)}50%{transform:rotate(-105deg)}}
+@keyframes wv{0%,100%{transform:rotate(150deg)}50%{transform:rotate(200deg)}}
+.chef.work .arm{animation:pump .6s infinite}.chef.work .arm.r{animation-delay:-.3s}
+.chef.wave .arm.r{animation:wv .6s infinite}.chef.wave .arm.l{transform:rotate(-70deg)}
+.chef.type .arm{animation:tp .3s infinite}.chef.type .arm.r{animation-delay:-.15s}
+.chef.point .arm.r{animation:pt 1s ease-in-out infinite}.chef.point .arm.l{transform:rotate(15deg)}
+.chef.stretch .arm{animation:stc 1.2s ease-in-out infinite}
+.chef.swirl .arm.r{animation:sr 1.6s ease-in-out infinite}.chef.swirl .arm.l{transform:rotate(-60deg)}
+.chef.sprinkle .arm.r{animation:sp .25s infinite}.chef.sprinkle .arm.l{transform:rotate(-70deg)}
+.chef.place .arm{animation:pl 1.4s ease-in-out infinite}.chef.place .arm.r{animation-delay:-.7s}
+.chef.push{animation:lean 1s ease-in-out infinite}.chef.push .arm{animation:pu 1s ease-in-out infinite}
+.chef.chop .arm.r{animation:ch .35s infinite}.chef.chop .arm.l{transform:rotate(-85deg)}
+.chef.hand{animation:lean2 1.9s ease-in-out infinite}.chef.hand .arm{animation:hd 1.9s ease-in-out infinite}
+@keyframes tp{0%,100%{transform:rotate(-75deg)}50%{transform:rotate(-95deg)}}
+@keyframes pt{0%,100%{transform:rotate(-100deg)}50%{transform:rotate(-135deg)}}
+@keyframes stc{0%,100%{transform:rotate(-55deg)}50%{transform:rotate(-125deg)}}
+@keyframes sr{0%,100%{transform:rotate(-70deg)}50%{transform:rotate(-125deg)}}
+@keyframes sp{0%,100%{transform:rotate(-135deg)}50%{transform:rotate(-150deg)}}
+@keyframes pl{0%,100%{transform:rotate(-125deg)}50%{transform:rotate(-70deg)}}
+@keyframes lean{50%{transform:translateX(8px)}}
+@keyframes pu{0%,100%{transform:rotate(-95deg)}50%{transform:rotate(-70deg)}}
+@keyframes ch{0%,100%{transform:rotate(-125deg)}50%{transform:rotate(-65deg)}}
+@keyframes lean2{0%{transform:translateX(0)}70%,100%{transform:translateX(10px)}}
+@keyframes hd{0%{transform:rotate(-70deg)}70%,100%{transform:rotate(-95deg)}}
+.a{transform-box:fill-box;transform-origin:center;animation-duration:1.9s;animation-iteration-count:infinite;animation-timing-function:ease-in-out}
+.tk{animation-name:tk}@keyframes tk{0%{transform:translateY(-50px);opacity:0}25%{opacity:1}70%,100%{transform:translateY(0);opacity:1}}
+.sf{animation-name:sf;animation-direction:alternate}@keyframes sf{from{transform:scale(.5,.9)}to{transform:scale(1.9,1)}}
+.gr{animation-name:gr}@keyframes gr{0%{transform:scale(.1)}80%,100%{transform:scale(1)}}
+.fall{animation-name:fall}@keyframes fall{0%{transform:translateY(-60px);opacity:0}25%{opacity:1}70%,100%{transform:translateY(0);opacity:1}}
+.lad{animation-name:lad}@keyframes lad{0%,100%{transform:translateX(0)}50%{transform:translateX(-50px)}}
+.gl{animation-name:gl}@keyframes gl{50%{opacity:.5;transform:scaleY(1.25)}}
+.peel{animation-name:peel}@keyframes peel{0%{transform:translateX(0)}70%,100%{transform:translateX(90px)}}
+.cutr{animation-name:cutr}@keyframes cutr{0%,100%{transform:translateX(-60px)}50%{transform:translateX(60px)}}
+.lid{animation-name:lid}@keyframes lid{0%{transform:translateY(-40px)}60%,100%{transform:translateY(0)}}
+.pass{animation-name:pass}@keyframes pass{0%{transform:translateX(0)}70%,100%{transform:translateX(120px)}}
+.tg{font-size:13px;font-weight:700;fill:var(--ink);text-anchor:middle}
+.tg2{font-size:11px;font-weight:700;fill:#1e2a1e;text-anchor:middle}
+.say rect{fill:#fff;stroke:#bbb}.say text{fill:#2a211b;font-size:14px;font-weight:700;text-anchor:middle}
+</style></head>
+<body><div class="wrap">
+<h1>🍕 Crew Workflow: Order to Front Office</h1>
+<p class="sub">Interactive workflow with multi-language voiceover narration — each step waits until the voiceover finishes.</p>
+<div class="card">
+<div class="scene" id="scene"></div>
+<div class="cap"><div class="num" id="n">1</div><div><h2 id="t"></h2><p id="d"></p><span class="tag" id="w"></span></div></div>
+<div class="bar"><i id="b"></i></div>
+<p class="tm" id="tm"></p>
+<div class="ctl">
+  <button id="prev">◀ Back</button>
+  <button id="play" class="p">Pause</button>
+  <button id="next">Next ▶</button>
+  <button id="rst">Restart</button>
+  <button id="voBtn">🔊 Voiceover: On</button>
+  <select id="langSel" title="Voiceover language">
+    <option value="en" selected>English</option>
+    <option value="ar">العربية (Arabic)</option>
+    <option value="fil">Filipino (Tagalog)</option>
+    <option value="hi">हिन्दी (Hindi)</option>
+    <option value="bn">বাংলা (Bengali)</option>
+  </select>
+  <select id="rateSel" title="Voiceover speed">
+    <option value="0.9">0.9x Speed</option>
+    <option value="1.0" selected>1.0x Speed</option>
+    <option value="1.15">1.15x Speed</option>
+  </select>
+  <span class="vo-badge" id="voStatus">Ready</span>
+</div>
+<ol id="list"></ol>
+</div></div>
+<script>
+var LANG_CONFIG={
+  en:{bcp47:"en-US",fallbacks:["en-GB","en"]},
+  ar:{bcp47:"ar-SA",fallbacks:["ar-EG","ar-AE","ar"]},
+  fil:{bcp47:"fil-PH",fallbacks:["tl-PH","tl","fil"]},
+  hi:{bcp47:"hi-IN",fallbacks:["hi"]},
+  bn:{bcp47:"bn-BD",fallbacks:["bn-IN","bn"]}
+};
+
+var S=[
+{
+  t:"Cashier takes the order",
+  d:"Greet the customer, enter the order and any allergy notes on the POS, take payment and send it to the kitchen screen.",
+  w:"Role: Cashier · ~30 sec",
+  say:"Your order, please?",
+  vo:{
+    en:"Step 1: Cashier takes the order. Sam greets the customer, enters the order and any allergy notes on the POS, takes payment, and sends the ticket to the kitchen screen.",
+    ar:"الخطوة الأولى: يستلم الكاشير الطلب. يرحب سام بالعميل، ويدخل الطلب وأي ملاحظات حول الحساسية على نقطة البيع، ويستلم الدفع، ويرسل الفاتورة إلى شاشة المطبخ.",
+    fil:"Unang hakbang: Kinukuha ng kahero ang order. Binabati ni Sam ang customer, inilalagay ang order at anumang paalala sa allergy sa POS, tinatanggap ang bayad, at ipinapadala ang ticket sa kitchen screen.",
+    hi:"पहला चरण: कैशियर ऑर्डर लेता है। सैम ग्राहक का स्वागत करता है, पीओएस पर ऑर्डर और एलर्जी से जुड़ी जानकारी दर्ज करता है, भुगतान लेता है और टिकट को किचन स्क्रीन पर भेजता है।",
+    bn:"ধাপ ১: ক্যাশিয়ার অর্ডার নেন। স্যাম গ্রাহককে স্বাগত জানান, পিওএস-এ অর্ডার এবং অ্যালার্জি সংক্রান্ত নোট লেখেন, পেমেন্ট নেন এবং কিচেন স্ক্রিনে টিকিট পাঠিয়ে দেন।"
+  }
+},
+{
+  t:"Receive the order",
+  d:"Ticket prints at the kitchen screen. Read size, crust, toppings and any allergy notes aloud.",
+  w:"Role: Order caller · ~10 sec",
+  say:"New order!",
+  vo:{
+    en:"Step 2: Receive the order. The ticket prints at the kitchen screen, and Omar reads the size, crust, toppings, and allergy notes aloud.",
+    ar:"الخطوة الثانية: استلام الطلب. تُطبع الفاتورة عند شاشة المطبخ، ويقرأ عمر الحجم ونوع العجينة والإضافات وملاحظات الحساسية بصوت واضح.",
+    fil:"Ikalawang hakbang: Tanggapin ang order. Lumalabas ang ticket sa kitchen screen, at binabasa nang malakas ni Omar ang laki, crust, toppings, at mga paalala sa allergy.",
+    hi:"दूसरा चरण: ऑर्डर प्राप्त करना। किचन स्क्रीन पर टिकट प्रिंट होता है, और उमर आकार, क्रस्ट, टॉपिंग्स और एलर्जी से जुड़ी जानकारी जोर से पढ़ता है।",
+    bn:"ধাপ ২: অর্ডার গ্রহণ করা। কিচেন স্ক্রিনে টিকিট প্রিন্ট হয় এবং ওমর পিৎজার আকার, ক্রাস্ট, টপিংস ও অ্যালার্জি নোটগুলো জোরে পড়ে শোনান।"
+  }
+},
+{
+  t:"Stretch the dough",
+  d:"Take a rested dough ball and stretch it by hand to the right size, keeping the rim even.",
+  w:"Role: Dough maker · ~45 sec",
+  say:"Stretch it!",
+  vo:{
+    en:"Step 3: Stretch the dough. Luca takes a rested dough ball and stretches it by hand to the right size while keeping the rim even.",
+    ar:"الخطوة الثالثة: فرد العجينة. يأخذ لوكا كرة عجين مرتاحة ويفردها باليد إلى الحجم المطلوب مع الحفاظ على تساوي الحواف.",
+    fil:"Ikatlong hakbang: Banatin ang dough. Kumukuha si Luca ng nakapahingang dough ball at binabanat ito gamit ang kamay sa tamang laki habang pinananatiling pantay ang gilid.",
+    hi:"तीसरा चरण: आटा फैलाना। लूका तैयार आटे की लोई लेता है और किनारों को एक समान रखते हुए हाथ से सही आकार में फैलाता है।",
+    bn:"ধাপ ৩: ডো প্রসারিত করা। লুকা বিশ্রাম নেওয়া একটি ডো বল নেন এবং কিনারা সমান রেখে হাত দিয়ে সঠিক আকারে প্রসারিত করেন।"
+  }
+},
+{
+  t:"Spread the sauce",
+  d:"Ladle sauce in the centre and spiral outward, leaving a 1 cm rim.",
+  w:"Role: Sauce station · ~15 sec",
+  say:"Sauce time!",
+  vo:{
+    en:"Step 4: Spread the sauce. Mei ladles sauce in the center and spirals outward, leaving a one-centimeter rim.",
+    ar:"الخطوة الرابعة: توزيع الصلصة. تضع مي الصلصة في المنتصف وتوزعها بحركة دائرية نحو الخارج مع ترك حافة بمقدار سنتيمتر واحد.",
+    fil:"Ikaapat na hakbang: Ikalat ang sauce. Naglalagay si Mei ng sauce sa gitna at ikinakalat ito nang paikot palabas, na nag-iiwan ng isang sentimetrong gilid.",
+    hi:"चौथा चरण: सॉस फैलाना। मेई बीच में सॉस डालती है और एक सेंटीमीटर का किनारा छोड़कर बाहर की ओर गोलाकार फैलाती है।",
+    bn:"ধাপ ৪: সস ছড়ানো। মেই মাঝখানে সস ঢালেন এবং এক সেন্টিমিটার কিনারা ছেড়ে বাইরের দিকে ঘুরিয়ে ঘুরিয়ে ছড়িয়ে দেন।"
+  }
+},
+{
+  t:"Add the cheese",
+  d:"Apply the portioned cheese evenly, edge to edge.",
+  w:"Role: Sauce station · ~15 sec",
+  say:"Cheese on!",
+  vo:{
+    en:"Step 5: Add the cheese. Jamal applies the portioned cheese evenly from edge to edge.",
+    ar:"الخطوة الخامسة: إضافة الجبن. يوزع جمال كمية الجبن المحددة بالتساوي من الحافة إلى الحافة.",
+    fil:"Ikalimang hakbang: Ilagay ang keso. Pantay na ikinakalat ni Jamal ang nakatakdang keso mula sa isang gilid hanggang sa kabila.",
+    hi:"पाँचवाँ चरण: चीज़ डालना। जमाल तय मात्रा में चीज़ को एक किनारे से दूसरे किनारे तक बराबर फैलाता है।",
+    bn:"ধাপ ৫: চিজ যোগ করা। জামাল নির্ধারিত পরিমাণ চিজ এক কিনারা থেকে অন্য কিনারা পর্যন্ত সমানভাবে ছড়িয়ে দেন।"
+  }
+},
+{
+  t:"Add toppings",
+  d:"Place toppings exactly as the ticket says. Keep allergen items separate.",
+  w:"Role: Topping station · ~30 sec",
+  say:"Toppings!",
+  vo:{
+    en:"Step 6: Add toppings. Anna places toppings exactly as listed on the ticket and keeps allergen items separate.",
+    ar:"الخطوة السادسة: إضافة المكونات. تضع آنا الإضافات تماماً كما هو مكتوب في الفاتورة مع إبقاء المكونات المسببة للحساسية منفصلة.",
+    fil:"Ikaanim na hakbang: Ilagay ang toppings. Inilalagay ni Anna ang toppings nang eksakto ayon sa nakasulat sa ticket at inihihiwalay ang mga sangkap na may allergen.",
+    hi:"छठा चरण: टॉपिंग्स डालना। ऐना टिकट पर लिखे निर्देशों के अनुसार ही टॉपिंग्स रखती है और एलर्जी वाले पदार्थों को अलग रखती है।",
+    bn:"ধাপ ৬: টপিংস যোগ করা। আনা টিকিটে লেখা নির্দেশ অনুযায়ী হুবহু টপিংস বসান এবং অ্যালার্জি সৃষ্টিকারী উপাদানগুলো আলাদা রাখেন।"
+  }
+},
+{
+  t:"Bake in the oven",
+  d:"Slide the pizza in with the peel, set the timer, rotate halfway through the bake.",
+  w:"Role: Oven operator · ~5 min",
+  say:"Into the oven!",
+  vo:{
+    en:"Step 7: Bake in the oven. Tariq slides the pizza into the 250-degree oven using the peel, sets the timer, and rotates it halfway through.",
+    ar:"الخطوة السابعة: الخبز في الفرن. يُدخل طارق البيتزا إلى الفرن على حرارة 250 درجة باستخدام المجرفة، ويضبط المؤقت، ويديرها في منتصف وقت الخبز.",
+    fil:"Ikapitong hakbang: I-bake sa oven. Ipinapasok ni Tariq ang pizza sa 250-degree na oven gamit ang peel, itinatakda ang timer, at iniikot ito sa kalagitnaan ng pagluluto.",
+    hi:"सातवाँ चरण: ओवन में बेक करना। तारिक पील की मदद से पिज़्ज़ा को 250 डिग्री वाले ओवन में डालता है, टाइमर सेट करता है, और आधा पकने पर उसे घुमाता है।",
+    bn:"ধাপ ৭: ওভেনে বেক করা। তারিক পিল ব্যবহার করে পিৎজাটি ২৫০ ডিগ্রি ওভেনের ভেতরে দেন, টাইমার সেট করেন এবং অর্ধেক বেক হলে ঘুরিয়ে দেন।"
+  }
+},
+{
+  t:"Cut, check and box",
+  d:"Cut into slices, check colour and toppings, then close the box and attach the ticket.",
+  w:"Role: Packer · ~40 sec",
+  say:"Box it up!",
+  vo:{
+    en:"Step 8: Cut, check, and box. Hana cuts the pizza into slices, checks bake color and toppings, closes the box, and attaches the ticket.",
+    ar:"الخطوة الثامنة: التقطيع والفحص والتغليف. تقطع هنا البيتزا إلى شرائح، وتفحص لون الخبز والإضافات، ثم تغلق العلبة وتلصق الفاتورة.",
+    fil:"Ikawalong hakbang: Hiwain, suriin, at ilagay sa kahon. Hinihiwa ni Hana ang pizza, sinusuri ang kulay ng pagkakaluto at toppings, isinasara ang kahon, at idinidikit ang ticket.",
+    hi:"आठवाँ चरण: काटना, जाँचना और पैक करना। हाना पिज़्ज़ा को स्लाइस में काटती है, बेकिंग का रंग और टॉपिंग्स जाँचती है, बॉक्स बंद करती है और उस पर टिकट लगाती है।",
+    bn:"ধাপ ৮: কাটা, পরীক্ষা করা এবং বক্সে ভরা। হানা পিৎজাটি স্লাইস করে কাটেন, বেকিংয়ের রঙ ও টপিংস পরীক্ষা করেন, বক্স বন্ধ করেন এবং টিকিট লাগিয়ে দেন।"
+  }
+},
+{
+  t:"Hand over to front office",
+  d:"Place the box on the pass counter, call the order number and confirm with the cashier.",
+  w:"Role: Runner · ~10 sec",
+  say:"Order up!",
+  vo:{
+    en:"Step 9: Hand over to front office. Leo places the box on the pass counter, calls out the order number, and confirms with the cashier.",
+    ar:"الخطوة التاسعة: التسليم إلى الاستقبال. يضع ليو العلبة على طاولة التسليم، وينادي برقم الطلب، ويؤكد ذلك مع الكاشير.",
+    fil:"Ikasiyam na hakbang: Ihatid sa front office. Inilalagay ni Leo ang kahon sa pass counter, tinatawag ang numero ng order, at kinukumpirma ito sa kahero.",
+    hi:"नौवाँ चरण: फ्रंट ऑफिस को सौंपना। लियो बॉक्स को पास काउंटर पर रखता है, ऑर्डर नंबर पुकारता है, और कैशियर के साथ पुष्टि करता है।",
+    bn:"ধাপ ৯: ফ্রন্ট অফিসে হস্তান্তর। লিও বক্সটি পাস কাউন্টারে রাখেন, অর্ডার নম্বর ডাকেন এবং ক্যাশিয়ারের সাথে নিশ্চিত করেন।"
+  }
+}
+];
+
+var SEC=[30,10,45,15,15,30,300,40,10];
+function fmt(s){var m=Math.floor(s/60),r=s%60;return m?(m+" min"+(r?" "+r+" sec":"")):r+" sec"}
+var TOT=SEC.reduce(function(a,b){return a+b},0);
+var $=function(i){return document.getElementById(i)};
+var P='<ellipse cx="260" cy="166" rx="78" ry="18" fill="#e9c98f" stroke="#c9a566" stroke-width="2"/>';
+var SA='<ellipse cx="260" cy="166" rx="64" ry="14" fill="#c8321b"/>';
+var CH='<ellipse cx="260" cy="166" rx="60" ry="13" fill="#f7d96b"/>';
+function tg(x,y,t){return '<text class="tg" x="'+x+'" y="'+y+'">'+t+'</text>'}
+function drops(xs,f,rx,ry){return xs.map(function(x,i){return '<ellipse class="a fall" style="animation-delay:'+(i*.25)+'s" cx="'+(260+x)+'" cy="'+(160+(i*4)%11)+'" rx="'+rx+'" ry="'+ry+'" fill="'+f+'"/>'}).join('')}
+var PEP=[-38,-14,12,38,-22,24];
+function person(x,cls,shirt,hat,ex){var a='<line y2="17" stroke="'+SK+'" stroke-width="6" stroke-linecap="round"/><circle cy="19" r="4" fill="'+SK+'"/>';
+return '<g transform="translate('+x+',250) scale(2.2)"><g class="chef '+cls+'"><rect x="-9" y="-16" width="7" height="16" rx="3" fill="#33384d"/><rect x="2" y="-16" width="7" height="16" rx="3" fill="#33384d"/><rect x="-13" y="-48" width="26" height="34" rx="9" fill="'+shirt+'"/><g transform="translate(-14,-42)"><g class="arm l">'+a+'</g></g><g transform="translate(14,-42)"><g class="arm r">'+a+'</g></g><circle cy="-60" r="12" fill="'+SK+'"/><circle cx="-4" cy="-62" r="1.6" fill="#2a211b"/><circle cx="4" cy="-62" r="1.6" fill="#2a211b"/><path d="M-5 -56 Q0 -51 5 -56" stroke="#2a211b" fill="none" stroke-width="1.6" stroke-linecap="round"/><g transform="translate(0,-5)">'+hat+'</g>'+(ex||"")+'</g></g>'}
+var CHEF='<rect x="-11" y="-78" width="22" height="9" fill="#fff" stroke="#ccc"/><circle cx="-7" cy="-82" r="7" fill="#fff" stroke="#ccc"/><circle cx="7" cy="-82" r="7" fill="#fff" stroke="#ccc"/><circle cy="-86" r="8" fill="#fff" stroke="#ccc"/><rect x="-10" y="-79" width="20" height="8" fill="#fff"/>';
+var CAP='<path d="M-12 -66 A12 12 0 0 1 12 -66 Z" fill="#111"/>';
+var HAIR='<path d="M-12 -62 A12 12 0 0 1 12 -62 Z" fill="#4a2c17"/>';
+var SK="#f1c27d";
+var GIRL='<path d="M-12 -62 A12 12 0 0 1 12 -62 Z" fill="#2a1608"/><rect x="-13" y="-62" width="5" height="18" rx="2.5" fill="#2a1608"/><rect x="8" y="-62" width="5" height="18" rx="2.5" fill="#2a1608"/><ellipse cx="15" cy="-52" rx="4" ry="9" fill="#2a1608"/><circle cx="10" cy="-66" r="3" fill="#F58220"/><path d="M-3.5 -55.5 Q0 -53 3.5 -55.5" stroke="#c0392b" fill="none" stroke-width="1.6" stroke-linecap="round"/>';
+var KHELM='<path d="M-13 -62 A13 13 0 0 1 13 -62 Z" fill="#FFD100"/><rect x="-15" y="-64" width="30" height="4" rx="2" fill="#111"/><rect x="-3" y="-75" width="6" height="12" fill="#111" opacity=".85"/>';
+var GL='<circle cx="-5" cy="-61" r="4" fill="none" stroke="#111" stroke-width="1.4"/><circle cx="5" cy="-61" r="4" fill="none" stroke="#111" stroke-width="1.4"/><line x1="-1" y1="-61" x2="1" y2="-61" stroke="#111" stroke-width="1.2"/>';
+var MS='<path d="M-6 -57.5 Q0 -53.5 6 -57.5 Q0 -55.5 -6 -57.5Z" fill="#3a2412"/>';
+var HEADSET='<path d="M-12 -64 A12 12 0 0 1 12 -64" fill="none" stroke="#111" stroke-width="3"/><rect x="-15" y="-64" width="5" height="9" rx="2" fill="#111"/><path d="M-13 -56 Q-12 -50 -5 -50" stroke="#111" fill="none" stroke-width="2"/>';
+var BUN='<path d="M-12 -62 A12 12 0 0 1 12 -62 Z" fill="#111"/><circle cy="-76" r="6" fill="#111"/>';
+var BEANIE='<path d="M-12 -62 A12 12 0 0 1 12 -62 Z" fill="#F58220"/><circle cy="-75" r="4" fill="#111"/>';
+var VIS='<path d="M-12 -62 A12 12 0 0 1 12 -62 Z" fill="#b5481b"/><rect x="-15" y="-64" width="30" height="4" rx="2" fill="#111"/>';
+var BAND='<path d="M-12 -62 A12 12 0 0 1 12 -62 Z" fill="#111"/><path d="M-12 -62 L-18 -55 L-10 -57Z" fill="#111"/>';
+var BCAP='<path d="M-12 -62 A12 12 0 0 1 12 -62 Z" fill="#111"/><rect x="-2" y="-64" width="18" height="4" rx="2" fill="#F58220"/>';
+function CP(c,b){return '<path d="M-12.5 -62 A12.5 12.5 0 0 1 12.5 -62 Z" fill="'+c+'"/><rect x="1" y="-64.5" width="19" height="4.5" rx="2.2" fill="'+b+'"/><circle cy="-74.5" r="1.8" fill="'+b+'"/>'}
+var GHUTRA='<path d="M-14 -62 A14 14 0 0 1 14 -62 L14 -46 L9.5 -46 L9.5 -60 L-9.5 -60 L-9.5 -46 L-14 -46Z" fill="#fff" stroke="#cfcfcf" stroke-width=".8"/><ellipse cx="0" cy="-70" rx="12" ry="3.2" fill="none" stroke="#111" stroke-width="2.6"/>';
+var BEARD=MS;
+CHEF=CP("#fff","#F58220");HEADSET=CP("#111","#F58220")+HEADSET;BUN=CP("#F58220","#111");BEANIE=CP("#111","#F58220");VIS=CP("#F58220","#111");BAND=CP("#111","#F58220");BCAP=CP("#111","#F58220");CAP=CP("#111","#F58220");KHELM=CP("#FFD100","#111");
+var OVEN='<rect x="330" y="50" width="140" height="150" rx="12" fill="#555c6b"/><rect x="346" y="96" width="108" height="64" rx="6" fill="#1e120c"/><ellipse class="a gl" cx="372" cy="146" rx="10" ry="14" fill="#ff8a1f"/><ellipse class="a gl" style="animation-delay:.3s" cx="400" cy="144" rx="10" ry="16" fill="#ffb02e"/><ellipse class="a gl" style="animation-delay:.6s" cx="428" cy="146" rx="10" ry="13" fill="#ff8a1f"/><circle cx="400" cy="74" r="17" fill="#fff"/><text class="tg2" x="400" y="78">5:00</text>'+tg(400,40,"Oven 250°C");
+var SC=[
+{c:"type",hat:CAP,sk:"#8d5524",ex:GL,nm:"Sam · Cashier",cust:1,cb:"Large pepperoni, please!",b:'<rect x="215" y="52" width="105" height="60" rx="6" fill="#111"/><text x="267" y="74" fill="#fff" font-size="13" font-weight="700" text-anchor="middle">MENU</text><text x="267" y="94" fill="#f7d96b" font-size="11" text-anchor="middle">Pizza · Drinks</text>',
+ f:'<rect x="190" y="132" width="70" height="40" rx="5" fill="#3a3f4b"/><rect x="198" y="138" width="54" height="22" rx="3" fill="#9ad6a0"/><text class="tg2" x="225" y="153">POS</text><g class="a tk"><rect x="266" y="122" width="26" height="40" fill="#fff" stroke="#bbb"/><line x1="271" y1="132" x2="287" y2="132" stroke="#999"/><line x1="271" y1="140" x2="287" y2="140" stroke="#999"/></g><text x="20" y="222" fill="#fff" font-size="14" font-weight="700">Cashier: enter order, take payment</text>'},
+{c:"point",hat:HEADSET,sk:"#c68642",sh:"#111",nm:"Omar · Order caller",b:'<rect x="340" y="56" width="110" height="64" rx="8" fill="#4a4f5c"/><rect x="352" y="66" width="86" height="24" rx="4" fill="#9ad6a0"/><text class="tg2" x="395" y="83">NEW ORDER</text><rect x="360" y="116" width="70" height="6" fill="#2d3038"/>'+tg(395,44,"Order printer"),
+ f:'<g class="a tk"><rect x="366" y="122" width="58" height="62" fill="#fff" stroke="#bbb"/><line x1="374" y1="136" x2="416" y2="136" stroke="#999"/><line x1="374" y1="148" x2="416" y2="148" stroke="#999"/><line x1="374" y1="160" x2="404" y2="160" stroke="#999"/></g>'},
+{c:"stretch",hat:CHEF,sk:"#f1c27d",ex:MS,nm:"Luca · Dough maker",b:"",f:'<ellipse class="a sf" cx="260" cy="166" rx="40" ry="11" fill="#f1dcae" stroke="#d9bf86" stroke-width="2"/>'+tg(260,128,"Dough ball, stretch to size")},
+{c:"swirl",hat:BUN,sk:"#f6d7b0",nm:"Mei · Sauce station",b:"",f:P+'<ellipse class="a gr" cx="260" cy="166" rx="64" ry="14" fill="#c8321b"/><g class="a lad"><line x1="330" y1="120" x2="290" y2="150" stroke="#888" stroke-width="5" stroke-linecap="round"/><circle cx="288" cy="152" r="10" fill="#9aa0aa"/></g>'+tg(260,110,"Sauce, spiral outward")},
+{c:"sprinkle",hat:BEANIE,sk:"#5c3a21",sh:"#111",nm:"Jamal · Cheese station",b:"",f:P+SA+'<ellipse class="a gr" cx="260" cy="166" rx="60" ry="13" fill="#f7d96b"/>'+drops([-45,-20,0,22,46,-8],"#fff0a8",5,3)+tg(260,110,"Cheese, edge to edge")},
+{c:"place",hat:VIS,sk:"#e0ac69",ex:GL,nm:"Anna · Toppings",b:"",f:P+SA+CH+drops(PEP,"#a3221a",9,4)+drops([-4,30,-30],"#3f8f3a",5,3)+tg(260,110,"Toppings as on the ticket")},
+{c:"push",hat:BAND,sk:"#a86b3c",ex:MS,sh:"#111",nm:"Tariq · Oven operator",b:OVEN,f:'<g class="a peel"><rect x="130" y="161" width="150" height="5" rx="2" fill="#a9824f"/><ellipse cx="240" cy="157" rx="44" ry="9" fill="#e9c98f"/><ellipse cx="240" cy="157" rx="36" ry="7" fill="#c8321b"/><ellipse cx="240" cy="157" rx="33" ry="6" fill="#f7d96b"/></g>'},
+{c:"chop",hat:BCAP,sk:"#f1c27d",ex:GL,nm:"Hana · Packer",b:"",f:P+SA+CH+drops([],"",0,0)+'<ellipse cx="240" cy="164" rx="9" ry="4" fill="#a3221a"/><ellipse cx="282" cy="166" rx="9" ry="4" fill="#a3221a"/><ellipse cx="262" cy="170" rx="9" ry="4" fill="#a3221a"/><g stroke="#7a4f1e" stroke-width="2"><line x1="184" y1="166" x2="336" y2="166"/><line x1="228" y1="152" x2="292" y2="180"/><line x1="292" y1="152" x2="228" y2="180"/></g><g class="a cutr"><rect x="256" y="116" width="8" height="34" rx="3" fill="#8a8f99"/><circle cx="260" cy="154" r="10" fill="#e5e7eb" stroke="#888"/></g><rect x="360" y="140" width="100" height="32" fill="#c89a63" stroke="#9a7344" stroke-width="2"/><g class="a lid"><rect x="356" y="126" width="108" height="14" fill="#d7ab72" stroke="#9a7344" stroke-width="2"/></g>'+tg(260,100,"Cut 8 slices")+tg(410,114,"Box + ticket")},
+{c:"hand",cash:1,hat:KHELM,sk:"#d8a47f",sh:"#FFD100",nm:"Leo · Delivery",b:'<rect x="330" y="14" width="140" height="28" rx="7" fill="#111"/><text x="400" y="33" fill="#F58220" font-size="14" font-weight="700" text-anchor="middle">FRONT OFFICE</text>',
+ f:'<g class="a pass"><rect x="190" y="136" width="76" height="34" fill="#c89a63" stroke="#9a7344" stroke-width="2"/><text class="tg2" x="228" y="158">Order #42</text></g>'}];
+
+var cur=0,playing=true,voEnabled=true,voLang="en",voRate=1.0,stepTimer=null,keepAliveTimer=null,speechSeq=0,currentUtterance=null,cachedVoices=[],ls=$("list");
+var hasSpeech=("speechSynthesis" in window) && ("SpeechSynthesisUtterance" in window);
+
+function loadVoices(){
+  if(!hasSpeech) return;
+  cachedVoices=window.speechSynthesis.getVoices()||[];
+}
+if(hasSpeech){
+  loadVoices();
+  window.speechSynthesis.onvoiceschanged=loadVoices;
+}
+
+function pickVoiceForLang(langKey){
+  if(!cachedVoices.length) loadVoices();
+  var cfg=LANG_CONFIG[langKey]||LANG_CONFIG.en;
+  var targets=[cfg.bcp47].concat(cfg.fallbacks||[]).map(function(x){return x.toLowerCase()});
+  for(var i=0;i<targets.length;i++){
+    var t=targets[i];
+    var exact=cachedVoices.find(function(v){return (v.lang||"").toLowerCase()===t});
+    if(exact) return exact;
+  }
+  for(var j=0;j<targets.length;j++){
+    var prefix=targets[j].split("-")[0];
+    var partial=cachedVoices.find(function(v){return (v.lang||"").toLowerCase().indexOf(prefix)===0});
+    if(partial) return partial;
+  }
+  return null;
+}
+
+function setVoStatus(txt){$("voStatus").textContent=txt}
+
+function clearStepTimer(){
+  if(stepTimer){clearTimeout(stepTimer);stepTimer=null;}
+}
+
+function stopKeepAlive(){
+  if(keepAliveTimer){clearInterval(keepAliveTimer);keepAliveTimer=null;}
+}
+
+function startKeepAlive(){
+  stopKeepAlive();
+  if(!hasSpeech) return;
+  keepAliveTimer=setInterval(function(){
+    if(window.speechSynthesis.speaking && !window.speechSynthesis.paused){
+      window.speechSynthesis.pause();
+      window.speechSynthesis.resume();
+    }
+  }, 5000);
+}
+
+function scheduleNextAfterDelay(ms){
+  clearStepTimer();
+  if(!playing) return;
+  stepTimer=setTimeout(function(){
+    if(playing) go(cur+1);
+  }, ms);
+}
+
+function speakStep(idx){
+  clearStepTimer();
+  stopKeepAlive();
+  speechSeq++;
+  var mySeq=speechSeq;
+
+  if(!hasSpeech){
+    setVoStatus("No TTS in browser");
+    scheduleNextAfterDelay(7000);
+    return;
+  }
+
+  window.speechSynthesis.cancel();
+
+  if(!voEnabled){
+    setVoStatus("Voiceover Off");
+    scheduleNextAfterDelay(6500);
+    return;
+  }
+
+  var cfg=LANG_CONFIG[voLang]||LANG_CONFIG.en;
+  var text=(S[idx].vo && S[idx].vo[voLang]) ? S[idx].vo[voLang] : S[idx].vo.en;
+  var u=new SpeechSynthesisUtterance(text);
+  currentUtterance=u;
+  u.lang=cfg.bcp47;
+  var matchedVoice=pickVoiceForLang(voLang);
+  if(matchedVoice) u.voice=matchedVoice;
+  u.rate=voRate;
+
+  var started=false;
+  var fallbackTimer=setTimeout(function(){
+    if(mySeq!==speechSeq) return;
+    if(!started && !window.speechSynthesis.speaking){
+      setVoStatus(matchedVoice ? "Click Play/Next for audio" : "No "+voLang.toUpperCase()+" voice installed");
+      scheduleNextAfterDelay(7500);
+    }
+  }, 1600);
+
+  u.onstart=function(){
+    if(mySeq!==speechSeq) return;
+    started=true;
+    clearTimeout(fallbackTimer);
+    setVoStatus("Speaking Step "+(idx+1)+"...");
+    startKeepAlive();
+  };
+
+  u.onend=function(){
+    if(mySeq!==speechSeq) return;
+    clearTimeout(fallbackTimer);
+    stopKeepAlive();
+    setVoStatus("Done Step "+(idx+1));
+    scheduleNextAfterDelay(1200);
+  };
+
+  u.onerror=function(){
+    if(mySeq!==speechSeq) return;
+    clearTimeout(fallbackTimer);
+    stopKeepAlive();
+    setVoStatus(matchedVoice ? "TTS blocked — click Play" : "No "+voLang.toUpperCase()+" voice in OS");
+    scheduleNextAfterDelay(7500);
+  };
+
+  window.speechSynthesis.speak(u);
+}
+
+S.forEach(function(s,i){
+  var li=document.createElement("li");
+  li.id="li"+i;
+  li.textContent=(i+1)+". "+s.t+" · "+fmt(SEC[i]);
+  li.onclick=function(){go(i)};
+  ls.appendChild(li);
+});
+
+function go(i){
+  cur=(i+S.length)%S.length;
+  var s=S[cur],c=SC[cur];
+  $("scene").innerHTML='<svg viewBox="0 0 480 270" role="img" aria-label="'+s.t+'"><rect width="480" height="270" fill="var(--st)"/>'+c.b+(SK=c.sk||"#f1c27d",person(110,c.c,c.sh||"#F58220",c.hat||CHEF,c.ex))+(c.cash?(SK="#8d5524",person(400,"wave","#F58220",CAP)):"")+(c.cust?(SK="#c68642",person(400,"wave","#ffffff",GHUTRA,BEARD)):"")+'<rect y="172" width="480" height="14" fill="#F58220"/><rect y="186" width="480" height="84" fill="#1a1a1a"/>'+c.f+'<text x="16" y="256" fill="#F58220" font-size="14" font-weight="700">'+(c.nm||"")+'</text><g><rect x="356" y="226" width="112" height="32" rx="16" fill="#F58220"/><text x="412" y="247" fill="#111" font-size="15" font-weight="700" text-anchor="middle">⏱ '+fmt(SEC[cur])+'</text></g>'+(c.cb?'<g class="say"><rect x="262" y="12" width="206" height="30" rx="10"/><text x="365" y="32">'+c.cb+'</text></g>':'')+'<g class="say"><rect x="14" y="12" width="190" height="30" rx="10"/><text x="109" y="32">'+s.say+'</text></g></svg>';
+  $("n").textContent=cur+1;
+  $("t").textContent=s.t;
+  $("d").textContent=s.d;
+  $("w").textContent=s.w;
+  $("b").style.width=((cur+1)/S.length*100)+"%";
+  var el=SEC.slice(0,cur+1).reduce(function(a,b){return a+b},0);
+  $("tm").innerHTML='This step: <b>'+fmt(SEC[cur])+'</b> · Elapsed so far: <b>'+fmt(el)+'</b> · Total for one pizza: <b>'+fmt(TOT)+'</b>';
+  S.forEach(function(_,k){$("li"+k).classList.toggle("on",k==cur)});
+  if(playing){
+    speakStep(cur);
+  }else{
+    clearStepTimer();
+    stopKeepAlive();
+    if(hasSpeech) window.speechSynthesis.cancel();
+    setVoStatus("Paused");
+  }
+}
+
+$("play").onclick=function(){
+  playing=!playing;
+  this.textContent=playing?"Pause":"Play";
+  if(playing){
+    speakStep(cur);
+  }else{
+    speechSeq++;
+    clearStepTimer();
+    stopKeepAlive();
+    if(hasSpeech) window.speechSynthesis.cancel();
+    setVoStatus("Paused");
+  }
+};
+
+$("next").onclick=function(){go(cur+1)};
+$("prev").onclick=function(){go(cur-1)};
+$("rst").onclick=function(){playing=true;$("play").textContent="Pause";go(0)};
+
+$("voBtn").onclick=function(){
+  voEnabled=!voEnabled;
+  this.textContent=voEnabled?"🔊 Voiceover: On":"🔇 Voiceover: Off";
+  if(playing){
+    speakStep(cur);
+  }else if(!voEnabled && hasSpeech){
+    speechSeq++;
+    stopKeepAlive();
+    window.speechSynthesis.cancel();
+    setVoStatus("Voiceover Off");
+  }
+};
+
+$("langSel").onchange=function(){
+  voLang=this.value||"en";
+  if(playing && voEnabled){
+    speakStep(cur);
+  }else if(voEnabled){
+    speakStep(cur);
+  }
+};
+
+$("rateSel").onchange=function(){
+  voRate=parseFloat(this.value)||1.0;
+  if(playing && voEnabled) speakStep(cur);
+};
+
+if(!hasSpeech){
+  $("voBtn").textContent="🔇 Voiceover: Unsupported";
+  $("voBtn").disabled=true;
+}
+
+go(0);
+</script></body></html>
